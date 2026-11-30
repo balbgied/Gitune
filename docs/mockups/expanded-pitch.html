@@ -1,0 +1,82 @@
+<div id="gitune-preview">
+  <main class="gt-phone" aria-label="Gitune revised iPhone mockup">
+    <div class="gt-status"><span>9:41</span><span aria-label="Cellular, Wi-Fi, full battery">••••  ▰</span></div>
+    <div class="gt-tempo"><div><strong>112</strong> <span>BPM</span></div><svg viewBox="0 0 160 34" preserveAspectRatio="none" aria-label="Recent tempo steady near 112 beats per minute" role="img"><path d="M0 22 L10 22 18 18 27 20 36 12 45 15 54 14 63 18 72 13 81 14 90 12 99 14 108 10 117 13 126 12 135 14 146 12 160 12"/></svg><button class="gt-rec" aria-pressed="false">● REC</button></div>
+    <div class="gt-plot" role="img" aria-label="Expanded eight-second pitch history, twelve note lanes with a sustained A and melodic phrases"><div class="gt-lanes"></div><svg class="gt-trace" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <div class="gt-transport">
+      <div class="gt-time"><span id="gt-elapsed">0:42</span><span>3:18</span></div>
+      <input id="gt-seek" type="range" min="0" max="198" value="42" aria-label="Playback position in seconds">
+      <div class="gt-bookmarks"><button data-seek="18">0:18</button><button data-seek="42">0:42</button><button data-seek="76">1:16</button><button id="gt-bookmark" aria-label="Add bookmark"><i data-lucide="bookmark-plus" aria-hidden="true"></i></button></div>
+      <div class="gt-file"><button aria-label="Choose audio file"><i data-lucide="folder-open" aria-hidden="true"></i></button><span id="gt-filename">Evening practice.m4a</span><button id="gt-delete" aria-label="Delete recording"><i data-lucide="trash-2" aria-hidden="true"></i>Delete</button><button id="gt-play" aria-label="Play preview" aria-pressed="false"><i data-lucide="play" aria-hidden="true"></i></button></div>
+      <div id="gt-delete-confirm" role="group" aria-label="Confirm deletion" hidden><p>Delete this recording from Gitune?</p><div><button id="gt-cancel-delete">Cancel</button><button id="gt-confirm-delete">Delete recording</button></div></div>
+      <p id="gt-notice" role="status"></p>
+    </div>
+    <div class="gt-home" aria-hidden="true"></div>
+  </main>
+</div>
+<style>
+#gitune-preview {display:flex;justify-content:center;padding:0;}
+#gitune-preview * {box-sizing:border-box;}
+#gitune-preview .gt-phone {width:100%;min-width:0;background:#000;color:#e8eee9;padding:16px 18px 10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+#gitune-preview .gt-status {display:flex;justify-content:space-between;padding:0 8px 20px;font-size:13px;font-weight:500;}
+#gitune-preview .gt-tempo {display:flex;align-items:center;gap:14px;padding:0 0 16px;}
+#gitune-preview .gt-tempo strong {font-size:32px;font-weight:500;font-variant-numeric:tabular-nums;}
+#gitune-preview .gt-tempo span {color:#9da99f;font-size:11px;}
+#gitune-preview .gt-tempo > div, #gitune-preview .gt-rec {flex-shrink:0;}
+#gitune-preview .gt-tempo svg {flex:1 1 0%;width:0;min-width:0;height:44px;}
+#gitune-preview .gt-tempo path {fill:none;stroke:#92b29a;stroke-width:2;}
+#gitune-preview button {font:inherit;color:inherit;background:transparent;border:0;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+#gitune-preview button:hover {color:#fff;}
+#gitune-preview button:focus-visible {outline:2px solid #e6ca73;outline-offset:2px;}
+#gitune-preview .gt-rec {color:#ff8d86;font-size:12px;letter-spacing:1px;}
+#gitune-preview .gt-plot {height:438px;position:relative;}
+#gitune-preview .gt-lanes {height:100%;display:grid;grid-template-rows:repeat(12,1fr);}
+#gitune-preview .gt-lane {display:flex;align-items:center;gap:8px;flex-direction:row-reverse;font-size:27px;font-family:monospace;font-weight:500;}
+#gitune-preview .gt-lane span {width:44px;flex-shrink:0;text-align:left;color:var(--note-color);opacity:var(--note-brightness);}
+#gitune-preview .gt-lane::after {content:'';height:1px;background:#ffffff38;flex:1;}
+#gitune-preview .gt-trace {position:absolute;left:0;top:0;width:calc(100% - 52px);height:100%;overflow:hidden;}
+#gitune-preview .gt-transport {padding-top:18px;}
+#gitune-preview .gt-time {display:flex;justify-content:space-between;color:#a0aca3;font-size:12px;font-variant-numeric:tabular-nums;}
+#gitune-preview input {width:100%;accent-color:#e6ca73;margin:9px 0;min-height:20px;}
+#gitune-preview .gt-bookmarks {display:flex;gap:8px;align-items:center;justify-content:space-between;}
+#gitune-preview .gt-bookmarks button {font-size:12px;color:#c2cdc5;}
+#gitune-preview .gt-file {display:flex;align-items:center;gap:8px;padding-top:9px;}
+#gitune-preview .gt-file span {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;}
+#gitune-preview .gt-file #gt-play {background:#000;color:#e6ca73;border-radius:50%;}
+#gitune-preview #gt-delete, #gitune-preview #gt-confirm-delete {color:#ff8d86;font-size:12px;}
+#gitune-preview #gt-delete-confirm {padding:12px 0;}
+#gitune-preview #gt-delete-confirm p {font-size:14px;margin:0;}
+#gitune-preview #gt-delete-confirm div {display:flex;justify-content:flex-end;gap:12px;}
+#gitune-preview #gt-notice {font-size:12px;color:#a0aca3;margin:0;}
+#gitune-preview button:disabled {opacity:.4;cursor:default;}
+#gitune-preview .gt-home {width:115px;height:4px;border-radius:5px;background:#e8eee9;margin:21px auto 0;}
+#gitune-preview svg[data-lucide] {width:19px;height:19px;}
+</style>
+<script>
+(() => {
+const root=document.getElementById('gitune-preview');
+// Exact pitch-class names and accents from Android MainActivity.kt, C through B.
+const notes=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const accents=['#FF997D','#F7BE7A','#F3D773','#D5E97F','#9DEB86','#77E7AA','#68E5CA','#6DD9F0','#80BCFA','#A4A7FF','#C494FA','#F397D4'];
+const melody=[4,4,7,9,9,2,4,7,9,9];
+const counts=Array(12).fill(0);melody.forEach(n=>counts[n]++);
+const strongest=Math.max(...counts);
+root.querySelector('.gt-lanes').innerHTML=notes.map((n,i)=>({n,i})).reverse().map(({n,i})=>`<div class="gt-lane" style="--note-color:${accents[i]};--note-brightness:${counts[i]===0?0:0.12+0.88*counts[i]/strongest}"><span>${n}</span></div>`).join('');
+const trace=root.querySelector('.gt-trace'); trace.setAttribute('viewBox','0 0 320 438');
+// Dots use the Android note palette; spectral hints use Android's 0.65 alpha.
+trace.innerHTML=Array.from({length:201},(_,i)=>{const x=i*320/200,n=melody[Math.min(9,Math.floor(i/20.1))],y=438-(438/12)*(n+0.5+0.11*Math.sin(i*0.6));return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="2.7" fill="${accents[n]}"/>`;}).join('')+[{n:2,x:28},{n:7,x:98},{n:4,x:166}].map(({n,x})=>`<circle cx="${x}" cy="${438-(438/12)*(n+0.5)}" r="2.7" fill="${accents[n]}" opacity="0.65"/>`).join('');
+const seek=root.querySelector('#gt-seek'), elapsed=root.querySelector('#gt-elapsed');
+const format=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
+function update(){elapsed.textContent=format(Number(seek.value));}
+seek.addEventListener('input',update);
+root.querySelectorAll('[data-seek]').forEach(b=>b.addEventListener('click',()=>{seek.value=b.dataset.seek;update();}));
+root.querySelector('.gt-rec').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'■ 0:00':'● REC';});
+root.querySelector('#gt-play').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Pause preview':'Play preview');b.innerHTML=`<i data-lucide="${on?'pause':'play'}" aria-hidden="true"></i>`;if(globalThis.lucide)lucide.createIcons();});
+root.querySelector('#gt-bookmark').addEventListener('click',e=>{if(root.querySelectorAll('[data-seek]').length>=4)return;const b=document.createElement('button');b.dataset.seek=seek.value;b.textContent=format(Number(seek.value));b.addEventListener('click',()=>{seek.value=b.dataset.seek;update();});e.currentTarget.before(b);});
+const confirmation=root.querySelector('#gt-delete-confirm');
+root.querySelector('#gt-delete').addEventListener('click',()=>{confirmation.hidden=false;root.querySelector('#gt-cancel-delete').focus();});
+root.querySelector('#gt-cancel-delete').addEventListener('click',()=>{confirmation.hidden=true;root.querySelector('#gt-delete').focus();});
+root.querySelector('#gt-confirm-delete').addEventListener('click',()=>{confirmation.hidden=true;root.querySelector('#gt-filename').textContent='No file selected';root.querySelector('#gt-delete').disabled=true;root.querySelector('#gt-play').disabled=true;root.querySelector('#gt-bookmark').disabled=true;root.querySelectorAll('[data-seek]').forEach(b=>b.disabled=true);seek.value=0;seek.disabled=true;update();root.querySelector('#gt-notice').textContent='Preview recording removed. No actual file was deleted.';});
+if(globalThis.Tweak){const state={pitchHeight:438};const tweak=new Tweak({container:root.querySelector('.gt-plot'),onChange:()=>{root.querySelector('.gt-plot').style.height=state.pitchHeight+'px';}});tweak.addSlider(state,'pitchHeight',{label:'Pitch height',min:350,max:520,unit:'px'});}
+})();
+</script>

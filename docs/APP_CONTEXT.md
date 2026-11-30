@@ -2,6 +2,8 @@
 
 This is a developer-facing snapshot of the current implementation. For user-facing behavior, use the [README](../README.md); for the current release, use [RELEASE_NOTES.md](RELEASE_NOTES.md). `music_analyzer_android_spec_v0.1.md` is historical design material and is intentionally not kept in sync.
 
+For the common Android and iOS UI design target, use [UI_SPEC.md](UI_SPEC.md). It describes required UI changes and does not imply that the existing Android implementation already matches them.
+
 ## Identity and build
 
 - Kotlin package / Android namespace: `com.gitune.prototype`.

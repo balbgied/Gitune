@@ -1,0 +1,38 @@
+# Gitune project artifacts
+
+Project artifacts are stored in this repository (`/Users/gi/Gitune`). Paths below are relative to this index.
+
+## Specifications and context
+
+- [Shared Android and iOS UI specification](UI_SPEC.md) — common layout, colors, controls, and UI behavior for both platforms.
+- [iPhone native app specification](IPHONE_SPEC.md) — proposed iPhone port.
+- [Android implementation context](APP_CONTEXT.md) — current architecture and behavior.
+- [Original Android specification](../music_analyzer_android_spec_v0.1.md) — historical design material.
+
+## Mockups and interface illustrations
+
+- [Revised iPhone pitch mockup](mockups/expanded-pitch.html) — expanded pitch graph, no app title or tabs, and unframed sections; illustrative controls and sample data.
+- [Revised iPhone tuner mockup](mockups/tuner.html) — black background, unframed tuner, yellow cents needle, A4 reference, recording format, and playlist controls; sample readings.
+
+The following are existing Android prototype images and guide illustrations:
+
+- [Jam mockup](prototype/jam.png)
+- [Tuner mockup](prototype/tuner.png)
+- [Review mockup](prototype/review.png)
+- [Annotated screens](user-guide-screens.svg)
+- [Annotated dialogs](user-guide-dialogs.svg)
+
+## Product documentation
+
+- [Project overview and build instructions](../README.md)
+- [User guide](USER_GUIDE.md)
+- [Release notes](RELEASE_NOTES.md)
+
+## Implementation
+
+- [iOS Xcode project and build instructions](../ios/README.md)
+- [Gitune web app build and test instructions](../web/README.md)
+- [Android application source](../app/src/main/)
+- [Unit tests](../app/src/test/)
+- [Build workflow](../.github/workflows/build.yml)
+- [Release workflow](../.github/workflows/release.yml)

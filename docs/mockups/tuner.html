@@ -1,0 +1,83 @@
+<main id="gitune-tuner" aria-label="Gitune tuner mockup">
+  <div class="tn-status"><span>9:41</span><span aria-label="Full signal and battery">•••• ▰</span></div>
+  <div class="tn-header"><div><strong>112</strong> <small>BPM</small></div><svg viewBox="0 0 160 34" preserveAspectRatio="none" role="img" aria-label="Steady tempo near 112 BPM"><path d="M0 22 L10 22 18 18 27 20 36 12 45 15 54 14 63 18 72 13 81 14 90 12 99 14 108 10 117 13 126 12 135 14 146 12 160 12"/></svg><button id="tn-rec" aria-pressed="false">● REC</button></div>
+  <div class="tn-reading" aria-live="polite"><div id="tn-note">E<span>1</span></div><div id="tn-frequency">41.30 Hz</div></div>
+  <div class="tn-gauge" role="img" aria-label="Tuning gauge, minus fifty to plus fifty cents"><div class="tn-axis"></div><div class="tn-ticks"></div><div id="tn-needle"></div></div>
+  <div class="tn-labels"><span>−50¢</span><span>−25¢</span><span>0</span><span>+25¢</span><span>+50¢</span></div>
+  <p id="tn-result" role="status">+4 cents · IN TUNE</p>
+  <div class="tn-settings">
+    <label class="tn-row"><span>Thick pitch line</span><input id="tn-thick" type="checkbox" role="switch" checked></label>
+    <div class="tn-row"><span>Recording format</span><div class="tn-formats" role="group" aria-label="Recording format"><button aria-pressed="true" data-format="AAC">AAC</button><button aria-pressed="false" data-format="WAV">WAV</button></div></div>
+    <label class="tn-reference" for="tn-a4">A4 = <output id="tn-reference-value">440</output> Hz</label>
+    <input id="tn-a4" type="range" min="415" max="466" step="1" value="440" aria-label="A4 reference in hertz">
+    <div class="tn-playlist-row"><label><input id="tn-show" type="checkbox" checked>Show playlist</label><button id="tn-edit" aria-expanded="false" aria-controls="tn-playlist">Edit playlist<i data-lucide="pencil" aria-hidden="true"></i></button></div>
+    <label id="tn-playlist" hidden>Playlist<textarea id="tn-playlist-text" rows="3" placeholder="One song per line">Autumn Leaves
+Blue Bossa
+So What</textarea></label>
+  </div>
+  <div class="tn-home" aria-hidden="true"></div>
+</main>
+<style>
+#gitune-tuner {background:#000;color:#f1f6f7;padding:16px 18px 10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;width:100%;box-sizing:border-box;}
+#gitune-tuner * {box-sizing:border-box;}
+#gitune-tuner .tn-status {display:flex;justify-content:space-between;font-size:13px;padding:0 8px 20px;}
+#gitune-tuner .tn-header {display:flex;align-items:center;gap:14px;}
+#gitune-tuner .tn-header strong {font-size:32px;font-weight:500;}
+#gitune-tuner .tn-header small {font-size:11px;color:#a2b3bc;}
+#gitune-tuner .tn-header > div {flex-shrink:0;}
+#gitune-tuner .tn-header svg {flex:1 1 0%;width:0;min-width:0;height:44px;}
+#gitune-tuner .tn-header path {fill:none;stroke:#92b29a;stroke-width:2;}
+#gitune-tuner button {display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#000;color:#f1f6f7;border:0;font:inherit;min-height:44px;min-width:44px;padding:0 10px;cursor:pointer;}
+#gitune-tuner button:focus-visible {outline:2px solid #fff000;outline-offset:2px;}
+#gitune-tuner #tn-rec {color:#ff6c80;font-size:12px;letter-spacing:1px;flex-shrink:0;}
+#gitune-tuner .tn-reading {text-align:center;padding:30px 0 28px;}
+#gitune-tuner #tn-note {font-size:104px;font-weight:500;line-height:1.15;}
+#gitune-tuner #tn-note span {font-size:56px;}
+#gitune-tuner #tn-frequency {font-family:monospace;font-size:25px;color:#a2b3bc;margin-top:8px;}
+#gitune-tuner .tn-gauge {height:78px;position:relative;margin:0 8%;}
+#gitune-tuner .tn-axis {position:absolute;top:40px;height:1px;width:100%;background:#a2b3bc;}
+#gitune-tuner .tn-ticks {position:absolute;inset:0;}
+#gitune-tuner .tn-tick {position:absolute;top:34px;height:12px;width:1px;background:#a2b3bc;}
+#gitune-tuner .tn-tick.major {top:24px;height:30px;}
+#gitune-tuner .tn-tick.center {top:10px;height:58px;width:3px;background:#f1f6f7;transform:translateX(-1px);}
+#gitune-tuner #tn-needle {position:absolute;top:4px;left:54%;height:62px;width:8px;border-radius:5px;background:#fff000;transform:translateX(-4px);}
+#gitune-tuner .tn-labels {display:flex;justify-content:space-between;margin:0 4%;font-family:monospace;font-size:18px;color:#a2b3bc;align-items:center;}
+#gitune-tuner .tn-labels span:nth-child(3) {font-size:30px;color:#f1f6f7;}
+#gitune-tuner #tn-result {text-align:center;font-size:21px;font-weight:500;color:#85f3ce;margin:20px 0 38px;}
+#gitune-tuner .tn-settings {max-width:540px;margin:auto;display:flex;flex-direction:column;gap:12px;font-size:14px;}
+#gitune-tuner .tn-row {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;}
+#gitune-tuner input {accent-color:#85f3ce;}
+#gitune-tuner input[type=checkbox] {width:22px;height:22px;margin:0;}
+#gitune-tuner .tn-formats {display:flex;gap:8px;}
+#gitune-tuner .tn-formats button {color:#a2b3bc;}
+#gitune-tuner .tn-formats button[aria-pressed=true] {color:#85f3ce;text-decoration:underline;text-underline-offset:7px;}
+#gitune-tuner .tn-reference {text-align:center;font-family:monospace;font-size:19px;color:#85f3ce;margin-top:4px;}
+#gitune-tuner input[type=range] {width:100%;min-height:30px;margin:0;}
+#gitune-tuner .tn-playlist-row {display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;}
+#gitune-tuner .tn-playlist-row label {display:flex;gap:10px;align-items:center;min-height:44px;}
+#gitune-tuner #tn-edit {color:#85f3ce;}
+#gitune-tuner #tn-edit svg {width:16px;height:16px;}
+#gitune-tuner textarea {display:block;width:100%;background:#000;border:1px solid #46514b;color:#f1f6f7;border-radius:6px;padding:10px;font:inherit;font-size:16px;margin-top:8px;resize:vertical;}
+#gitune-tuner .tn-home {height:4px;width:115px;background:#f1f6f7;border-radius:4px;margin:24px auto 0;}
+</style>
+<script>
+(() => {
+const root=document.getElementById('gitune-tuner');
+root.querySelector('.tn-ticks').innerHTML=Array.from({length:21},(_,i)=>`<div class="tn-tick ${i===10?'center':i%5===0?'major':''}" style="left:${i*5}%"></div>`).join('');
+const a4=root.querySelector('#tn-a4');
+const names=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+function render(){
+const reference=Number(a4.value),midi=69+12*Math.log2(41.30/reference),nearest=Math.floor(midi+0.5),cents=(midi-nearest)*100;
+root.querySelector('#tn-reference-value').textContent=reference;
+root.querySelector('#tn-note').innerHTML=`${names[((nearest%12)+12)%12]}<span>${Math.floor(nearest/12)-1}</span>`;
+root.querySelector('#tn-needle').style.left=(Math.max(-50,Math.min(50,cents))+50)+'%';
+const status=Math.abs(cents)<=5?'IN TUNE':cents<0?'FLAT':'SHARP';
+root.querySelector('#tn-result').textContent=`${cents>=0?'+':'−'}${Math.abs(cents).toFixed(0)} cents · ${status}`;
+root.querySelector('.tn-gauge').setAttribute('aria-label',`${cents.toFixed(0)} cents, ${status.toLowerCase()}`);
+}
+a4.addEventListener('input',render);render();
+root.querySelectorAll('[data-format]').forEach(b=>b.addEventListener('click',()=>root.querySelectorAll('[data-format]').forEach(other=>other.setAttribute('aria-pressed',String(other===b)))));
+root.querySelector('#tn-rec').addEventListener('click',e=>{const b=e.currentTarget,recording=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(recording));b.textContent=recording?'■ 0:00':'● REC';root.querySelectorAll('[data-format]').forEach(f=>f.disabled=recording);});
+root.querySelector('#tn-edit').addEventListener('click',e=>{const editor=root.querySelector('#tn-playlist');editor.hidden=!editor.hidden;e.currentTarget.setAttribute('aria-expanded',String(!editor.hidden));if(!editor.hidden)root.querySelector('textarea').focus();});
+})();
+</script>
