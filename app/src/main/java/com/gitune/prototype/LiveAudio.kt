@@ -230,7 +230,7 @@ internal object LiveAudio {
                 } else LivePitch()
                 val tunerHz = tunerSmoother.update(pitch.tunerHz)
                 for (hz in pitch.jamHints) points.add(PitchPoint(seconds, hz, estimated = true))
-                pitch.tunerHz?.let { points.add(PitchPoint(seconds, it)) }
+                pitch.jamHz?.let { points.add(PitchPoint(seconds, it)) }
                 while (points.isNotEmpty() && points.first().seconds < seconds - 12f) points.removeFirst()
                 if (tick % 10 == 1) tempos.add(TempoPoint(seconds, bpm))
                 while (tempos.isNotEmpty() && tempos.first().seconds < seconds - 30f) tempos.removeFirst()

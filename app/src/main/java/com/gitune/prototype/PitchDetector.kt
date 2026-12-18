@@ -7,6 +7,10 @@ internal class PitchDetector(private val rate: Int) {
     private val difference = DoubleArray(maxLag + 2)
     private val rawDifference = DoubleArray(maxLag + 2)
 
+    /** YIN normalized difference at the selected lag; lower means stronger periodicity. */
+    var confidence: Double = 1.0
+        private set
+
     fun detect(samples: FloatArray): Float? {
         val length = samples.size - maxLag - 1
         if (length <= 0) return null
@@ -26,6 +30,7 @@ internal class PitchDetector(private val rate: Int) {
         while (lag < maxLag && difference[lag] >= 0.16) lag++
         if (lag >= maxLag) return null
         while (lag < maxLag && difference[lag + 1] < difference[lag]) lag++
+        confidence = difference[lag]
         // Use the raw local shape for interpolation: the cumulative normalization
         // is useful for period selection but can skew the sub-sample estimate.
         val left = rawDifference[lag - 1]
