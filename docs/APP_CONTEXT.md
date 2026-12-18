@@ -8,7 +8,7 @@ For the common Android and iOS UI design target, use [UI_SPEC.md](UI_SPEC.md). I
 
 - Kotlin package / Android namespace: `com.gitune.prototype`.
 - `applicationId` stays `com.gtuner.prototype`, and the SharedPreferences file stays `gtuner`. This is deliberate: changing either would stop installs from upgrading in place and would lose settings, bookmarks and recordings.
-- `minSdk 30`, `compileSdk`/`targetSdk 37`, versionCode 4 / versionName 0.2.1.
+- `minSdk 30`, `compileSdk`/`targetSdk 37`, versionCode 5 / versionName 0.2.2.
 - Gradle 9.4.1 wrapper, Android Gradle Plugin 9.2, JDK 17+. `gradle.properties` enables the build cache and configuration cache.
 - UI is Jetpack Compose in a two-page `HorizontalPager`: **Jam** and **Tuner**. File review lives inside Jam. The activity sets `FLAG_KEEP_SCREEN_ON` while visible.
 
@@ -20,8 +20,9 @@ For the common Android and iOS UI design target, use [UI_SPEC.md](UI_SPEC.md). I
   - Adaptive gate tracks recent AC RMS (attack 0.10, release 0.04) and applies a threshold of 2.5% of that level, clamped to 0.00012–0.002. It gates analysis only; it never changes mic gain or the recorded signal.
   - YIN periodicity search covers 36–1150 Hz.
   - A 2048-point FFT over a Hann window finds strong tonal peaks (36–1150 Hz), keeping up to three with a 6 dB prominence rule and excluding peaks within 50 cents of the YIN result.
+  - Always-on display filtering is separate from the input gate. Likely harmonic hints (orders 2–6 within 25 cents of a confident lower fundamental, compared in hertz) are removed before display slots are allocated; there is no preference key. Crowdedness uses a history with separate enter (3 crowded frames) and exit (8 clean frames) thresholds: clean audio keeps normal detail, crowded audio keeps a confident main pitch and at most one persistent extra hint, and ambiguous frames emit no new dot. The tuner input is kept separate from the displayed Jam pitch.
   - If YIN is inconclusive, a single peak at least 4× the next peak can drive the tuner after repeating within 50 cents for three frames.
-  - Each frame produces `PitchPoint`s: dim `estimated` hints plus a solid tuner point. Note counting (`PitchStats.countNotes`, 10 s window) counts each pitch class at most once per frame.
+  - Each frame produces `PitchPoint`s: dim `estimated` hints plus a solid tuner point. Filtered hints are excluded from both dots and recent note-label counts. Note counting (`PitchStats.countNotes`, 10 s window) counts each pitch class at most once per frame.
 - Tempo (`TempoDetector`):
   - Consumes full-band 20 ms RMS blocks (same path live and in file review).
   - Keeps 6.4 s of onsets (positive RMS rises over a slow follower) and uses mean-subtracted Pearson autocorrelation across lags 14–60, roughly 50–214 BPM.
@@ -51,7 +52,7 @@ For the common Android and iOS UI design target, use [UI_SPEC.md](UI_SPEC.md). I
 
 ## Tests and tooling
 
-- 19 JVM unit tests: `LivePitchTrackerTest` (9), `TempoDetectorTest` (7), `PitchStatsTest` (3).
+- 22 JVM unit tests: `LivePitchTrackerTest` (12), `TempoDetectorTest` (7), `PitchStatsTest` (3). The tracker tests cover harmonic matching, crowdedness hysteresis and extra-hint limits.
 - `./gradlew test assembleDebug lintDebug` is the standard verification command.
 - Local audio samples under `docs/*.m4a`, `*.mp3`, `*.wav`, `*.flac`, `*.aac` are gitignored so they cannot be committed by accident.
 - `.github/workflows/build.yml` runs on pushes to `main`, PRs and manual dispatch, builds the debug APK and uploads the `Gitune-debug-apk` Actions artifact (30-day retention).
