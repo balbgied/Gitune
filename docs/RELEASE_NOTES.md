@@ -1,5 +1,10 @@
 # Gitune v0.2.1
 
+> **Planned for v0.2.2 (unreleased):** two core user problems must be called out in the release notes and documentation when v0.2.2 ships:
+>
+> 1. **Recognizing pitches in a loud jam.** In a loud band rehearsal the pitch graph fills with overlapping dots (overtones, other instruments, weak-evidence frames). The fix keeps a confidently detected main pitch, allows at most one extra hint in crowded audio, and leaves blank frames when no candidate is convincing. It is a display-confidence improvement, not instrument separation — Gitune still cannot identify which instrument to follow.
+> 2. **Not seeing overtones.** Harmonic hints are suppressed **always on**, with no user toggle. Suppression applies only to hints near integer multiples (orders 2–6, 25-cent tolerance, in Hz before A4 calibration) of a credible lower fundamental; the main pitch, spectral fallback, and unrelated notes stay eligible. Keep these two use cases and the always-on decision in the v0.2.2 release notes for Android, iOS, and the PWA.
+
 A small follow-up to v0.2.0. Gitune is still an offline Android 11+ preview, not a Play Store release.
 
 - **File review:** Picking the same recording again reuses its existing Music copy instead of creating `(1)`, `(2)` duplicates. The delete confirmation still recognises the original file for older imports.

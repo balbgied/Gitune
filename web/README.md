@@ -1,6 +1,6 @@
 # Gitune web app
 
-Gitune 0.2.1 runs as a React progressive web app. Jam and Tuner follow the [shared UI spec](../docs/UI_SPEC.md). Microphone audio and analysis stay on the device. The web app keeps imported files, recordings, and bookmarks in the browser's local database. Use the download icon to save a separate copy.
+Gitune 0.2.2 runs as a React progressive web app. Jam and Tuner follow the [shared UI spec](../docs/UI_SPEC.md). Pitch display uses always-on adaptive filtering so crowded audio shows fewer false dots, and likely harmonics of a detected fundamental are suppressed automatically — there is no setting to manage. Microphone audio and analysis stay on the device. The web app keeps imported files, recordings, and bookmarks in the browser's local database. Use the download icon to save a separate copy.
 
 ## Run locally
 

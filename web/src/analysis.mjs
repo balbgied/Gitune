@@ -17,10 +17,29 @@ const order = Uint16Array.from({ length: fftSize }, (_, index) => {
 })
 const centsApart = (a, b) => 1200 * Math.abs(Math.log2(a / b))
 
+/** Distance in cents to the nearest low integer multiple of a credible fundamental. */
+export function harmonicCents(hz, fundamental) {
+  if (!fundamental || hz <= fundamental) return Infinity
+  let nearest = Infinity
+  for (let order = 2; order <= 6; order++) nearest = Math.min(nearest, centsApart(hz, order * fundamental))
+  return nearest
+}
+
+export const isHarmonic = (hz, fundamental) => harmonicCents(hz, fundamental) <= 25
+
 export class PitchTracker {
   recent = 0
   fallback = null
   confirmations = 0
+  fallbackConfirmed = false
+  periodicity = 1
+  median = 0
+  strongest = 0
+  fundamental = null
+  crowded = false
+  crowdedFrames = 0
+  cleanFrames = 0
+  hintHistory = []
   raw = new Float64Array(224)
   difference = new Float64Array(224)
   real = new Float64Array(fftSize)
@@ -40,8 +59,9 @@ export class PitchTracker {
     }
     let lag = Math.floor(rate / 1150)
     while (lag < maxLag && this.difference[lag] >= 0.16) lag++
-    if (lag >= maxLag) return null
+    if (lag >= maxLag) { this.periodicity = 1; return null }
     while (lag < maxLag && this.difference[lag + 1] < this.difference[lag]) lag++
+    this.periodicity = this.difference[lag]
     const left = this.raw[lag - 1], center = this.raw[lag], right = this.raw[lag + 1]
     const curvature = left - 2 * center + right
     const shift = curvature > 0 ? clamp(0.5 * (left - right) / curvature, -1, 1) : 0
@@ -73,18 +93,20 @@ export class PitchTracker {
     const shoulder = Math.floor(fftSize * 2 / windowSize)
     for (let i = low - shoulder; i <= high + shoulder; i++) power[i] = real[i] ** 2 + imag[i] ** 2
     const sorted = power.slice(low, high + 1).sort()
-    const minimum = Math.max(sorted[sorted.length >> 1] * 16, sorted.at(-1) * 0.008)
+    this.median = sorted[sorted.length >> 1]
+    this.strongest = sorted.at(-1)
+    const minimum = Math.max(this.median * 16, this.strongest * 0.008)
     const peaks = []
     for (let i = low; i <= high; i++) {
       const peak = power[i]
-      if (peak <= minimum || peak <= power[i - 1] || peak < power[i + 1] ||
-          peak < 4 * Math.max(power[i - shoulder], power[i + shoulder])) continue
+      const local = Math.max(power[i - shoulder], power[i + shoulder])
+      if (peak <= minimum || peak <= power[i - 1] || peak < power[i + 1] || peak < 4 * local) continue
       const left = Math.log(Math.max(1e-30, power[i - 1]))
       const center = Math.log(peak), right = Math.log(Math.max(1e-30, power[i + 1]))
       const curvature = left - 2 * center + right
       const offset = Math.abs(curvature) < 1e-12 ? 0 : clamp(0.5 * (left - right) / curvature, -0.5, 0.5)
       const hz = (i + offset) * rate / fftSize
-      if (periodic === null || centsApart(hz, periodic) >= 50) peaks.push({ hz, power: peak })
+      if (periodic === null || centsApart(hz, periodic) >= 50) peaks.push({ hz, power: peak, prominence: peak / Math.max(1e-30, local) })
     }
     return peaks.sort((a, b) => b.power - a.power).slice(0, periodic === null ? 3 : 2)
   }
@@ -94,21 +116,54 @@ export class PitchTracker {
     if (rms < clamp(this.recent * 0.025, 0.00012, 0.002)) {
       this.fallback = null
       this.confirmations = 0
-      return { hz: null, hints: [] }
+      this.fallbackConfirmed = false
+      this.periodicity = 1
+      return { tunerHz: null, hz: null, hints: [] }
     }
     const periodic = this.periodic(samples)
     const peaks = this.spectrum(samples, periodic)
-    let hz = periodic
+    let tunerHz = periodic
+    this.fallbackConfirmed = false
     if (periodic === null && peaks.length && (peaks.length === 1 || peaks[0].power >= 4 * peaks[1].power)) {
       const candidate = peaks[0].hz
       this.confirmations = this.fallback !== null && centsApart(candidate, this.fallback) < 50 ? this.confirmations + 1 : 1
       this.fallback = candidate
-      if (this.confirmations >= 3) hz = candidate
+      if (this.confirmations >= 3) { tunerHz = candidate; this.fallbackConfirmed = true }
     } else {
       this.fallback = null
       this.confirmations = 0
     }
-    return { hz, hints: peaks.map(peak => peak.hz).filter(hint => hz === null || centsApart(hint, hz) >= 50) }
+    this.fundamental = periodic !== null || this.fallbackConfirmed ? tunerHz : null
+    const candidates = peaks
+      .filter(peak => tunerHz === null || centsApart(peak.hz, tunerHz) >= 50)
+      .filter(peak => !isHarmonic(peak.hz, this.fundamental))
+    this.hintHistory.push(candidates.map(peak => peak.hz))
+    if (this.hintHistory.length > 3) this.hintHistory.shift()
+    this.updateCrowdedness(peaks)
+    if (!this.crowded) return { tunerHz, hz: tunerHz, hints: candidates.map(peak => peak.hz) }
+    const confident = periodic !== null ? this.periodicity < 0.10 : this.fallbackConfirmed
+    const strict = peak => peak.power >= 64 * this.median && peak.power >= 0.1 * this.strongest
+    const persistent = hz => this.hintHistory.filter(frame => frame.some(value => centsApart(value, hz) < 50)).length >= 2
+    let hz = confident ? tunerHz : null
+    let extra = null
+    for (const peak of candidates) {
+      if (!strict(peak) || !persistent(peak.hz)) continue
+      extra = peak.hz
+      break
+    }
+    if (hz === null && extra !== null) { hz = extra; extra = null }
+    return { tunerHz, hz, hints: extra === null ? [] : [extra] }
+  }
+
+  updateCrowdedness(peaks) {
+    const floor = this.median / Math.max(this.strongest, 1e-30)
+    const competitors = peaks.filter(peak =>
+      peak.power >= this.strongest * 0.25 && !isHarmonic(peak.hz, this.fundamental)).length
+    const crowdedNow = floor > 0.06 || competitors > 0 || (this.periodicity >= 0.10 && peaks.length > 1)
+    this.crowdedFrames = crowdedNow ? this.crowdedFrames + 1 : 0
+    this.cleanFrames = crowdedNow ? 0 : this.cleanFrames + 1
+    if (!this.crowded && this.crowdedFrames >= 3) this.crowded = true
+    else if (this.crowded && this.cleanFrames >= 8) this.crowded = false
   }
 }
 
@@ -289,9 +344,9 @@ export class PCMAnalysis {
     const count = review ? windowSize : this.pitchCount
     const mean = (review ? sum : this.pitchSum) / count
     const rms = Math.sqrt(Math.max(0, (review ? squares : this.pitchSquares) / count - mean ** 2))
-    const { hz, hints } = this.tracker.detect(this.window, rms)
+    const { tunerHz, hz, hints } = this.tracker.detect(this.window, rms)
     const seconds = this.seconds
-    this.hz = this.tuner.update(hz)
+    this.hz = this.tuner.update(tunerHz)
     for (const hint of hints) this.pitch.push({ seconds, hz: hint, estimated: true })
     if (hz !== null) this.pitch.push({ seconds, hz, estimated: false })
   }

@@ -4,7 +4,7 @@ Project artifacts are stored in this repository (`/Users/gi/Gitune`). Paths belo
 
 ## Specifications and context
 
-- [Gitune 0.2.2 pitch filtering handoff](V0.2.2_PITCH_FILTERING_SPEC.md) — adaptive Jam filtering and a Hide overtones control for Android, iOS, and web.
+- [Gitune 0.2.2 pitch filtering handoff](V0.2.2_PITCH_FILTERING_SPEC.md) — always-on adaptive Jam filtering and harmonic suppression (no toggle) for Android, iOS, and web; covers the loud-jam pitch-recognition and no-overtones use cases.
 - [Shared Android and iOS UI specification](UI_SPEC.md) — common layout, colors, controls, and UI behavior for both platforms.
 - [iPhone native app specification](IPHONE_SPEC.md) — proposed iPhone port.
 - [Android implementation context](APP_CONTEXT.md) — current architecture and behavior.

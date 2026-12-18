@@ -1,18 +1,58 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { PCMAnalysis, PitchTracker, TempoDetector, TunerSmoother } from '../src/analysis.mjs'
+import { PCMAnalysis, PitchTracker, TempoDetector, TunerSmoother, harmonicCents, isHarmonic } from '../src/analysis.mjs'
 import { encodeWav } from '../src/wav.mjs'
 
-test('YIN finds the fundamental and FFT supplies a separate harmonic', () => {
+const tone = hz => Float32Array.from({ length: 800 }, (_, i) => 0.5 * Math.sin(2 * Math.PI * hz * i / 8000))
+const bandMix = Float32Array.from({ length: 800 }, (_, i) => {
+  const t = 2 * Math.PI * i / 8000
+  return 0.45 * Math.sin(220 * t) + 0.4 * Math.sin(319 * t) + 0.15 * Math.sin(137 * t) + 0.1 * Math.sin(503 * t)
+})
+
+test('YIN finds the fundamental and harmonic hints are suppressed by default', () => {
   const x = Float32Array.from({ length: 800 }, (_, i) => {
     const t = 2 * Math.PI * i / 8000
     return 0.5 * Math.sin(110 * t) + 0.2 * Math.sin(220 * t)
   })
   const tracker = new PitchTracker()
-  const { hz, hints } = tracker.detect(x, 0.38)
+  const { tunerHz, hz, hints } = tracker.detect(x, 0.38)
   assert.ok(Math.abs(hz - 110) < 1)
-  assert.ok(hints.some(hz => Math.abs(hz - 220) < 2))
-  assert.deepEqual(tracker.detect(new Float32Array(800), 0), { hz: null, hints: [] })
+  assert.equal(tunerHz, hz)
+  assert.ok(!hints.some(hz => Math.abs(hz - 220) < 2))
+  assert.deepEqual(tracker.detect(new Float32Array(800), 0), { tunerHz: null, hz: null, hints: [] })
+})
+
+test('harmonic matching uses orders 2-6 with a 25-cent tolerance and needs a fundamental', () => {
+  assert.ok(isHarmonic(220, 110))
+  assert.ok(isHarmonic(660, 220))
+  assert.ok(isHarmonic(445, 220))
+  assert.ok(Math.abs(harmonicCents(445, 220) - 19.6) < 1)
+  assert.ok(!isHarmonic(319, 220))
+  assert.ok(!isHarmonic(110, 220))
+  assert.ok(!isHarmonic(440, null))
+})
+
+test('crowdedness enters after three frames and exits after eight clean frames', () => {
+  const tracker = new PitchTracker()
+  for (let i = 0; i < 2; i++) tracker.detect(bandMix, 0.4)
+  assert.equal(tracker.crowded, false)
+  tracker.detect(bandMix, 0.4)
+  assert.equal(tracker.crowded, true)
+  for (let i = 0; i < 7; i++) tracker.detect(tone(220), 0.4)
+  assert.equal(tracker.crowded, true)
+  tracker.detect(tone(220), 0.4)
+  assert.equal(tracker.crowded, false)
+})
+
+test('crowded frames keep at most one persistent hint and reject one-frame flashes', () => {
+  const tracker = new PitchTracker()
+  let result
+  for (let i = 0; i < 4; i++) result = tracker.detect(bandMix, 0.4)
+  assert.equal(tracker.crowded, true)
+  assert.ok(result.hints.length <= 1)
+  const flash = Float32Array.from({ length: 800 }, (_, i) => 0.45 * Math.sin(2 * Math.PI * 220 * i / 8000) + 0.4 * Math.sin(2 * Math.PI * 700 * i / 8000))
+  const brief = tracker.detect(flash, 0.4)
+  assert.ok(!brief.hints.some(hz => Math.abs(hz - 700) < 20))
 })
 
 test('tuner ignores a one-frame octave jump and clears after three missed readings', () => {
