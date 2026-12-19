@@ -174,7 +174,6 @@ internal object LiveAudio {
         val window = FloatArray(800)
         val linear = FloatArray(window.size)
         val pitchTracker = LivePitchTracker(8_000, window.size)
-        val tunerSmoother = TunerSmoother()
         val points = ArrayDeque<PitchPoint>()
         val tempos = ArrayDeque<TempoPoint>()
         val tempoDetector = TempoDetector()
@@ -189,7 +188,6 @@ internal object LiveAudio {
                     filled = 0
                     points.add(PitchPoint(last.toFloat() / RATE, null))
                     tempoDetector.reset()
-                    tunerSmoother.reset()
                     pitchTracker.reset()
                 }
                 last = frame.end
@@ -228,13 +226,12 @@ internal object LiveAudio {
                     for (i in linear.indices) linear[i] = window[(cursor + i) % window.size]
                     pitchTracker.detect(linear, loudness)
                 } else LivePitch()
-                val tunerHz = tunerSmoother.update(pitch.tunerHz)
-                for (hz in pitch.jamHints) points.add(PitchPoint(seconds, hz, estimated = true))
-                pitch.jamHz?.let { points.add(PitchPoint(seconds, it)) }
+                for (hz in pitch.hints) points.add(PitchPoint(seconds, hz, estimated = true))
+                pitch.hz?.let { points.add(PitchPoint(seconds, it)) }
                 while (points.isNotEmpty() && points.first().seconds < seconds - 12f) points.removeFirst()
                 if (tick % 10 == 1) tempos.add(TempoPoint(seconds, bpm))
                 while (tempos.isNotEmpty() && tempos.first().seconds < seconds - 30f) tempos.removeFirst()
-                if (wanted && monitor && !silenced.get()) liveState.value = LiveReadout(seconds, tunerHz, bpm, points.toList(), tempos.toList())
+                if (wanted && monitor && !silenced.get()) liveState.value = LiveReadout(seconds, pitch.hz, bpm, points.toList(), tempos.toList())
             }
         } catch (_: InterruptedException) { /* Capture ended. */ }
     }

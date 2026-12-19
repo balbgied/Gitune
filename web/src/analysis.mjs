@@ -1,4 +1,4 @@
-// Ports of PitchDetector, LivePitchTracker, TunerSmoother and TempoDetector.
+// Ports of PitchDetector, LivePitchTracker and TempoDetector.
 export const notes = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B']
 export const colors = ['#FF997D', '#F7BE7A', '#F3D773', '#D5E97F', '#9DEB86', '#77E7AA',
   '#68E5CA', '#6DD9F0', '#80BCFA', '#A4A7FF', '#C494FA', '#F397D4']
@@ -118,33 +118,33 @@ export class PitchTracker {
       this.confirmations = 0
       this.fallbackConfirmed = false
       this.periodicity = 1
-      return { tunerHz: null, hz: null, hints: [] }
+      return { hz: null, hints: [] }
     }
     const periodic = this.periodic(samples)
     const peaks = this.spectrum(samples, periodic)
-    let tunerHz = periodic
+    let mainHz = periodic
     this.fallbackConfirmed = false
     if (periodic === null && peaks.length && (peaks.length === 1 || peaks[0].power >= 4 * peaks[1].power)) {
       const candidate = peaks[0].hz
       this.confirmations = this.fallback !== null && centsApart(candidate, this.fallback) < 50 ? this.confirmations + 1 : 1
       this.fallback = candidate
-      if (this.confirmations >= 3) { tunerHz = candidate; this.fallbackConfirmed = true }
+      if (this.confirmations >= 3) { mainHz = candidate; this.fallbackConfirmed = true }
     } else {
       this.fallback = null
       this.confirmations = 0
     }
-    this.fundamental = periodic !== null || this.fallbackConfirmed ? tunerHz : null
+    this.fundamental = periodic !== null || this.fallbackConfirmed ? mainHz : null
     const candidates = peaks
-      .filter(peak => tunerHz === null || centsApart(peak.hz, tunerHz) >= 50)
+      .filter(peak => mainHz === null || centsApart(peak.hz, mainHz) >= 50)
       .filter(peak => !isHarmonic(peak.hz, this.fundamental))
     this.hintHistory.push(candidates.map(peak => peak.hz))
     if (this.hintHistory.length > 3) this.hintHistory.shift()
     this.updateCrowdedness(peaks)
-    if (!this.crowded) return { tunerHz, hz: tunerHz, hints: candidates.map(peak => peak.hz) }
+    if (!this.crowded) return { hz: mainHz, hints: candidates.map(peak => peak.hz) }
     const confident = periodic !== null ? this.periodicity < 0.10 : this.fallbackConfirmed
     const strict = peak => peak.power >= 64 * this.median && peak.power >= 0.1 * this.strongest
     const persistent = hz => this.hintHistory.filter(frame => frame.some(value => centsApart(value, hz) < 50)).length >= 2
-    let hz = confident ? tunerHz : null
+    let hz = confident ? mainHz : null
     let extra = null
     for (const peak of candidates) {
       if (!strict(peak) || !persistent(peak.hz)) continue
@@ -152,7 +152,7 @@ export class PitchTracker {
       break
     }
     if (hz === null && extra !== null) { hz = extra; extra = null }
-    return { tunerHz, hz, hints: extra === null ? [] : [extra] }
+    return { hz, hints: extra === null ? [] : [extra] }
   }
 
   updateCrowdedness(peaks) {
@@ -164,34 +164,6 @@ export class PitchTracker {
     this.cleanFrames = crowdedNow ? 0 : this.cleanFrames + 1
     if (!this.crowded && this.crowdedFrames >= 3) this.crowded = true
     else if (this.crowded && this.cleanFrames >= 8) this.crowded = false
-  }
-}
-
-export class TunerSmoother {
-  older = 0
-  newer = 0
-  displayed = null
-  misses = 0
-
-  update(hz) {
-    if (hz === null) {
-      if (++this.misses >= 3) this.displayed = null
-    } else {
-      this.misses = 0
-      const pitch = Math.log2(hz)
-      if (this.displayed === null) {
-        this.older = pitch
-        this.displayed = pitch
-      } else {
-        const median = clamp(pitch, Math.min(this.older, this.newer), Math.max(this.older, this.newer))
-        const confirmed = Math.abs(pitch - median) * 1200 < 50 && Math.abs(this.newer - median) * 1200 < 50
-        this.older = this.newer
-        if (Math.abs(median - this.displayed) * 1200 < 50) this.displayed += 0.30 * (median - this.displayed)
-        else if (confirmed) this.displayed = median
-      }
-      this.newer = pitch
-    }
-    return this.displayed === null ? null : 2 ** this.displayed
   }
 }
 
@@ -269,7 +241,6 @@ export class TempoDetector {
 
 export class PCMAnalysis {
   tracker = new PitchTracker()
-  tuner = new TunerSmoother()
   tempo = new TempoDetector()
   ring = new Float64Array(windowSize)
   window = new Float64Array(windowSize)
@@ -344,9 +315,10 @@ export class PCMAnalysis {
     const count = review ? windowSize : this.pitchCount
     const mean = (review ? sum : this.pitchSum) / count
     const rms = Math.sqrt(Math.max(0, (review ? squares : this.pitchSquares) / count - mean ** 2))
-    const { tunerHz, hz, hints } = this.tracker.detect(this.window, rms)
+    const { hz, hints } = this.tracker.detect(this.window, rms)
     const seconds = this.seconds
-    this.hz = this.tuner.update(tunerHz)
+    // The Tuner reads the same filtered measurement that draws the Jam main dot.
+    this.hz = hz
     for (const hint of hints) this.pitch.push({ seconds, hz: hint, estimated: true })
     if (hz !== null) this.pitch.push({ seconds, hz, estimated: false })
   }

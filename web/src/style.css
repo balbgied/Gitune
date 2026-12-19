@@ -51,6 +51,7 @@ main:has(.notice) .jam:has(.bookmark-row){--chrome:268px}
 .scale{display:flex;justify-content:space-between}
 .result{color:var(--mint);min-height:1.5em;margin:12px 0;font-weight:600}
 .settings{display:flex;flex-direction:column;gap:4px;padding-bottom:8px}
+.version-link{align-self:center;color:var(--mint);font-size:12px;padding:4px 8px 8px;text-decoration:none}
 .settings label,.playlist-settings{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
 .settings .reference{flex-direction:column;gap:0;color:var(--mint)}
 .reference input{width:100%;min-height:36px}

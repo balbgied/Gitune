@@ -252,8 +252,8 @@ internal object ReviewAudio {
                 val windowMean = windowSum / window.size
                 val rms = sqrt((power / window.size - windowMean * windowMean).coerceAtLeast(0.0))
                 val pitch = pitchTracker.detect(window, rms)
-                for (hz in pitch.jamHints) result.add(PitchPoint(time, hz, estimated = true))
-                pitch.jamHz?.let { result.add(PitchPoint(time, it)) }
+                for (hz in pitch.hints) result.add(PitchPoint(time, hz, estimated = true))
+                pitch.hz?.let { result.add(PitchPoint(time, it)) }
             }
             return result to tempos
         }

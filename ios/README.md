@@ -1,6 +1,6 @@
 # Gitune for iOS
 
-Initial release 0.2.1 (build 1). See the [iOS release notes](RELEASE_NOTES.md).
+Initial release 0.2.1 (build 1); 0.24 alignment is pending. See the [iOS release notes](RELEASE_NOTES.md), the [project documentation](https://github.com/balbgied/Gitune#readme), and the [web app](https://balbgied.github.io/Gitune/).
 
 Open [Gitune.xcodeproj](Gitune.xcodeproj) in Xcode and select the **Gitune** scheme. The deployment target is iOS 16. To run on a connected iPhone, select your development team under Signing & Capabilities, select the device, and press Run.
 

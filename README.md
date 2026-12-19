@@ -2,7 +2,7 @@
 
 An offline Android tuner, pitch and tempo monitor, and practice recorder. Built to help musicians hear and improve their intonation, see which notes recur in a jam, and review passages without having to watch the screen while playing.
 
-[Download the Android APK](https://github.com/balbgied/Gitune/releases/latest) · [Illustrated user guide](#screens-at-a-glance) · [Report an issue](https://github.com/balbgied/Gitune/issues)
+[Open the web app](https://balbgied.github.io/Gitune/) · [Download the Android APK](https://github.com/balbgied/Gitune/releases/latest) · [Illustrated user guide](#screens-at-a-glance) · [Release notes](docs/RELEASE_NOTES.md) · [Report an issue](https://github.com/balbgied/Gitune/issues)
 
 ## Use it
 
@@ -12,7 +12,7 @@ An offline Android tuner, pitch and tempo monitor, and practice recorder. Built 
 
 Gitune keeps the screen awake while the app is on screen, even when you’re not recording. Your normal screen timeout applies again when you leave Gitune.
 
-The guide below describes the v0.2.2 build.
+The guide below describes the v0.24 build. The same release runs in the browser at [balbgied.github.io/Gitune](https://balbgied.github.io/Gitune/); the web app works offline after the first visit and can be added to a phone's home screen.
 
 **Updating from Gtuner?** Install Gitune over the original GitHub build to keep your settings and bookmarks. Existing recordings keep their filenames; new takes start with `Gitune`.
 
@@ -40,7 +40,8 @@ Gitune has two screens: **Jam** and **Tuner**. File review lives inside Jam, not
 
 - **Note and frequency:** Play one note at a time. The large label shows the nearest note (including sharps and flats) and its octave, with measured frequency in hertz beneath it.
 - **Yellow needle and cents:** Left of zero is flat; right is sharp. The reading also shows the signed offset in cents and a status. Gitune reports **IN TUNE** within ±5 cents of center. A semitone is 100 cents.
-- **Adaptive pitch sensitivity:** Gitune automatically adjusts the live detection threshold to recent sound levels. This changes pitch analysis only, not microphone gain or recording level. The Tuner needle prefers a clear repeating pitch; when noise prevents a periodic lock, a single sustained tonal peak is confirmed over a few frames and can drive the needle instead.
+- **Adaptive pitch sensitivity:** Gitune automatically adjusts the live detection threshold to recent sound levels. This changes pitch analysis only, not microphone gain or recording level. The Tuner needle uses the same filtered measurement as the Jam main dot, with no separate smoothing: it follows a clear repeating pitch, or a single sustained tonal peak confirmed over a few frames when periodicity is missing, and clears when the measurement clears.
+- **Project version:** The `Gitune v. 0.24` line below the settings opens the [project documentation on GitHub](https://github.com/balbgied/Gitune#readme).
 - **Thick pitch line:** On by default for 12 dp dots; turn it off for 4 dp dots. It applies to both live and file graphs. Dots are never connected.
 - **Playlist:** On the **Tuner** screen, tap **Playlist**, paste a plain-text setlist with one song per line, and tap **Save**. Use the checkbox next to **Playlist** to show or hide the setlist without deleting it. When enabled, the setlist appears in dim gray behind the Jam pitch graph during live playing and playback. About twelve lines fit at once; swipe vertically on the graph for longer lists. Long titles are shortened on screen. The text and checkbox setting stay on the device.
 - **Recording format:** **AAC** is the default (mono AAC-LC, 128 kbps, `.m4a`). Choose **WAV** for lossless recording. This affects new takes, not files already saved.

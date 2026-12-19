@@ -19,6 +19,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -81,6 +82,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private const val APP_VERSION = "0.24" // Keep in sync with versionName in app/build.gradle.kts.
 private val Ink = Color.Black
 private val Panel = Color(0xFF141D24)
 private val Text = Color(0xFFF1F6F7)
@@ -523,6 +525,13 @@ private fun Prototype(initial: Screen = Screen.JAM, preview: Boolean = false) {
                                 prefs?.edit()?.putBoolean("showPlaylist", it)?.apply()
                             }, modifier = Modifier.semantics { contentDescription = "Show playlist in Jam" })
                             TextButton(onClick = { playlistDraft = playlist }) { Text("Playlist") }
+                            Text("Gitune v. $APP_VERSION",
+                                modifier = Modifier.padding(horizontal = 4.dp).clickable {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW,
+                                        Uri.parse("https://github.com/balbgied/Gitune#readme")))
+                                },
+                                color = Mint, fontSize = 12.sp, lineHeight = 14.sp,
+                                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text("Giedrius Balbieris <metagi@gmail.com>",
                                 modifier = Modifier.padding(horizontal = 4.dp),
                                 color = Muted, fontSize = 12.sp, lineHeight = 14.sp,

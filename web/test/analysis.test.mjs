@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { PCMAnalysis, PitchTracker, TempoDetector, TunerSmoother, harmonicCents, isHarmonic } from '../src/analysis.mjs'
+import { PCMAnalysis, PitchTracker, TempoDetector, harmonicCents, isHarmonic } from '../src/analysis.mjs'
 import { encodeWav } from '../src/wav.mjs'
 
 const tone = hz => Float32Array.from({ length: 800 }, (_, i) => 0.5 * Math.sin(2 * Math.PI * hz * i / 8000))
@@ -15,11 +15,10 @@ test('YIN finds the fundamental and harmonic hints are suppressed by default', (
     return 0.5 * Math.sin(110 * t) + 0.2 * Math.sin(220 * t)
   })
   const tracker = new PitchTracker()
-  const { tunerHz, hz, hints } = tracker.detect(x, 0.38)
+  const { hz, hints } = tracker.detect(x, 0.38)
   assert.ok(Math.abs(hz - 110) < 1)
-  assert.equal(tunerHz, hz)
   assert.ok(!hints.some(hz => Math.abs(hz - 220) < 2))
-  assert.deepEqual(tracker.detect(new Float32Array(800), 0), { tunerHz: null, hz: null, hints: [] })
+  assert.deepEqual(tracker.detect(new Float32Array(800), 0), { hz: null, hints: [] })
 })
 
 test('harmonic matching uses orders 2-6 with a 25-cent tolerance and needs a fundamental', () => {
@@ -55,10 +54,16 @@ test('crowded frames keep at most one persistent hint and reject one-frame flash
   assert.ok(!brief.hints.some(hz => Math.abs(hz - 700) < 20))
 })
 
-test('tuner ignores a one-frame octave jump and clears after three missed readings', () => {
-  const tuner = new TunerSmoother()
-  for (const hz of [110, 220, 110, null, null]) assert.ok(Math.abs(tuner.update(hz) - 110) < 0.001)
-  assert.equal(tuner.update(null), null)
+test('tuner readout is the Jam main pitch with no separate smoothing', () => {
+  const analyzer = new PCMAnalysis(8000)
+  let expected = 440
+  analyzer.tracker = { detect: () => ({ hz: expected, hints: [] }) }
+  analyzer.pitchCount = 800
+  analyzer.analyzePitch(false)
+  assert.equal(analyzer.hz, expected)
+  expected = null
+  analyzer.analyzePitch(false)
+  assert.equal(analyzer.hz, null)
 })
 
 test('tempo follows a 120 to 150 BPM change and goes blank after silence', () => {

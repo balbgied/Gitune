@@ -1,5 +1,5 @@
 
-const CACHE = "gitune-7bbe6d4e2284c3c6"
+const CACHE = "gitune-3e7cb1a03e5071b9"
 const ASSETS = ["./analysis-worker.js","./app.css","./app.js","./capture.js","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest"]
 const SCOPE = self.registration.scope
 const SHELL = new URL('./index.html', SCOPE).href

@@ -1,7 +1,7 @@
 # Gitune iPhone Native App Specification
 
 Status: Proposed
-Source app: Android Gitune v0.2.1
+Source app: Android Gitune v0.24 (pitch filtering from v0.2.2, shared Jam/Tuner measurement from v0.24). The published web app is at [balbgied.github.io/Gitune](https://balbgied.github.io/Gitune/).
 Recommended implementation: native SwiftUI application with AVFAudio and AVFoundation
 
 ## 1. Purpose

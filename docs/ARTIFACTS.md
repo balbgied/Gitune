@@ -1,6 +1,6 @@
 # Gitune project artifacts
 
-Project artifacts are stored in this repository (`/Users/gi/Gitune`). Paths below are relative to this index.
+Project artifacts are stored in this repository. Paths below are relative to this index. The current release is [v0.24](RELEASE_NOTES.md), published as an Android APK and as the web app at [balbgied.github.io/Gitune](https://balbgied.github.io/Gitune/).
 
 ## Specifications and context
 
@@ -32,7 +32,7 @@ The following are existing Android prototype images and guide illustrations:
 ## Implementation
 
 - [iOS Xcode project and build instructions](../ios/README.md)
-- [Gitune web app build and test instructions](../web/README.md)
+- [Gitune web app build and test instructions](../web/README.md) — the published PWA runs at [balbgied.github.io/Gitune](https://balbgied.github.io/Gitune/)
 - [Android application source](../app/src/main/)
 - [Unit tests](../app/src/test/)
 - [Build workflow](../.github/workflows/build.yml)

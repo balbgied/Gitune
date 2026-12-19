@@ -6,6 +6,8 @@ import { AudioSession, compressedFormat, emptyReadout } from './audio.mjs'
 import { listAudio, removeAudio, saveAudio, setting, setSetting } from './library.mjs'
 import './style.css'
 
+const VERSION = '0.24' // Keep in sync with package.json and the Android versionName.
+
 const clock = value => {
   const seconds = Math.max(0, Math.floor(value || 0))
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
@@ -355,6 +357,7 @@ function App() {
           <button onClick={() => { setDraft(playlist); setSheet('playlist') }}>Edit playlist</button>
         </div>
       </div>
+      <a className="version-link" href="https://github.com/balbgied/Gitune#readme" target="_blank" rel="noreferrer">Gitune v. {VERSION}</a>
     </div>
     <input ref={input} type="file" aria-label="Import audio file" accept="audio/*,.m4a,.wav,.mp3,.flac,.aac,.ogg,.webm" hidden onChange={importFile} />
     {sheet === 'library' && <Sheet title="Audio files" close={() => setSheet(null)}>
