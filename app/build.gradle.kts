@@ -10,8 +10,8 @@ android {
         applicationId = "com.gtuner.prototype"
         minSdk = 30
         targetSdk = 37
-        versionCode = 6
-        versionName = "0.24"
+        versionCode = 7
+        versionName = "0.25"
     }
     buildFeatures { compose = true }
     compileOptions {

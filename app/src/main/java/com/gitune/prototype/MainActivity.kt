@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private const val APP_VERSION = "0.24" // Keep in sync with versionName in app/build.gradle.kts.
+private const val APP_VERSION = "0.25" // Keep in sync with versionName in app/build.gradle.kts.
 private val Ink = Color.Black
 private val Panel = Color(0xFF141D24)
 private val Text = Color(0xFFF1F6F7)

@@ -1,4 +1,4 @@
-// Ports of PitchDetector, LivePitchTracker and TempoDetector.
+// Ports of PitchDetector, LivePitchTracker, TunerSmoother and TempoDetector.
 export const notes = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B']
 export const colors = ['#FF997D', '#F7BE7A', '#F3D773', '#D5E97F', '#9DEB86', '#77E7AA',
   '#68E5CA', '#6DD9F0', '#80BCFA', '#A4A7FF', '#C494FA', '#F397D4']
@@ -167,6 +167,46 @@ export class PitchTracker {
   }
 }
 
+/**
+ * Smooths the tuner readout without changing the pitch samples plotted in Jam.
+ * Five-reading median, gentle 15% glide, three-frame note-change confirmation
+ * and a five-frame dropout hold.
+ */
+export class TunerSmoother {
+  history = []
+  displayed = null
+  misses = 0
+
+  reset() {
+    this.history = []
+    this.displayed = null
+    this.misses = 0
+  }
+
+  update(hz) {
+    if (hz === null) {
+      if (++this.misses >= 5) this.reset()
+      return this.displayed === null ? null : 2 ** this.displayed
+    }
+    this.misses = 0
+    const pitch = Math.log2(hz)
+    this.history.push(pitch)
+    if (this.history.length > 5) this.history.shift()
+    const sorted = [...this.history].sort((a, b) => a - b)
+    const median = sorted[sorted.length >> 1]
+    const last = this.displayed
+    const recent = this.history.slice(-3)
+    const target = recent[recent.length - 1]
+    const confirmed = recent.length === 3 && recent.every(value => Math.abs(value - target) * 1200 < 50)
+    const next = last === null ? median
+      : Math.abs(median - last) * 1200 < 50 ? last + 0.15 * (median - last)
+      : confirmed ? median
+      : last
+    this.displayed = next
+    return 2 ** next
+  }
+}
+
 export class TempoDetector {
   onsets = []
   smooth = 0
@@ -241,6 +281,7 @@ export class TempoDetector {
 
 export class PCMAnalysis {
   tracker = new PitchTracker()
+  tuner = new TunerSmoother()
   tempo = new TempoDetector()
   ring = new Float64Array(windowSize)
   window = new Float64Array(windowSize)
@@ -317,8 +358,8 @@ export class PCMAnalysis {
     const rms = Math.sqrt(Math.max(0, (review ? squares : this.pitchSquares) / count - mean ** 2))
     const { hz, hints } = this.tracker.detect(this.window, rms)
     const seconds = this.seconds
-    // The Tuner reads the same filtered measurement that draws the Jam main dot.
-    this.hz = hz
+    // The Tuner smooths the Jam main measurement gently to steady the needle.
+    this.hz = this.tuner.update(hz)
     for (const hint of hints) this.pitch.push({ seconds, hz: hint, estimated: true })
     if (hz !== null) this.pitch.push({ seconds, hz, estimated: false })
   }

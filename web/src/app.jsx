@@ -6,7 +6,7 @@ import { AudioSession, compressedFormat, emptyReadout } from './audio.mjs'
 import { listAudio, removeAudio, saveAudio, setting, setSetting } from './library.mjs'
 import './style.css'
 
-const VERSION = '0.24' // Keep in sync with package.json and the Android versionName.
+const VERSION = '0.25' // Keep in sync with package.json and the Android versionName.
 
 const clock = value => {
   const seconds = Math.max(0, Math.floor(value || 0))

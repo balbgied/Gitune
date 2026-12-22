@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { PCMAnalysis, PitchTracker, TempoDetector, harmonicCents, isHarmonic } from '../src/analysis.mjs'
+import { PCMAnalysis, PitchTracker, TempoDetector, TunerSmoother, harmonicCents, isHarmonic } from '../src/analysis.mjs'
 import { encodeWav } from '../src/wav.mjs'
 
 const tone = hz => Float32Array.from({ length: 800 }, (_, i) => 0.5 * Math.sin(2 * Math.PI * hz * i / 8000))
@@ -54,16 +54,45 @@ test('crowded frames keep at most one persistent hint and reject one-frame flash
   assert.ok(!brief.hints.some(hz => Math.abs(hz - 700) < 20))
 })
 
-test('tuner readout is the Jam main pitch with no separate smoothing', () => {
+test('tuner rejects two-frame spikes, confirms sustained changes and glides gently', () => {
+  const tuner = new TunerSmoother()
+  assert.ok(Math.abs(tuner.update(110) - 110) < 0.001)
+  tuner.update(220)
+  tuner.update(220)
+  for (let i = 0; i < 3; i++) assert.ok(Math.abs(tuner.update(110) - 110) < 0.001)
+  tuner.update(220)
+  tuner.update(220)
+  assert.ok(Math.abs(tuner.update(220) - 220) < 0.001)
+  const drift = new TunerSmoother()
+  drift.update(440)
+  const next = drift.update(445)
+  assert.ok(next > 440 && next < 441, `unexpected glide: ${next}`)
+})
+
+test('tuner holds the note across four dropouts and clears on the fifth', () => {
+  const tuner = new TunerSmoother()
+  tuner.update(440)
+  for (let i = 0; i < 4; i++) assert.ok(Math.abs(tuner.update(null) - 440) < 0.001)
+  assert.equal(tuner.update(null), null)
+})
+
+test('PCMAnalysis smooths the tuner readout while Jam keeps the raw measurement', () => {
   const analyzer = new PCMAnalysis(8000)
   let expected = 440
   analyzer.tracker = { detect: () => ({ hz: expected, hints: [] }) }
   analyzer.pitchCount = 800
   analyzer.analyzePitch(false)
-  assert.equal(analyzer.hz, expected)
+  assert.ok(Math.abs(analyzer.hz - 440) < 0.001)
+  const jamPoints = analyzer.pitch.length
   expected = null
+  for (let i = 0; i < 4; i++) {
+    analyzer.analyzePitch(false)
+    assert.ok(Math.abs(analyzer.hz - 440) < 0.001)
+    assert.equal(analyzer.pitch.length, jamPoints)
+  }
   analyzer.analyzePitch(false)
   assert.equal(analyzer.hz, null)
+  assert.equal(analyzer.pitch.length, jamPoints)
 })
 
 test('tempo follows a 120 to 150 BPM change and goes blank after silence', () => {

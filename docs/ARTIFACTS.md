@@ -1,6 +1,6 @@
 # Gitune project artifacts
 
-Project artifacts are stored in this repository. Paths below are relative to this index. The current release is [v0.24](RELEASE_NOTES.md), published as an Android APK and as the web app at [balbgied.github.io/Gitune](https://balbgied.github.io/Gitune/).
+Project artifacts are stored in this repository. Paths below are relative to this index. The current release is [v0.25](RELEASE_NOTES.md), published as an Android APK and as the web app at [balbgied.github.io/Gitune](https://balbgied.github.io/Gitune/).
 
 ## Specifications and context
 
