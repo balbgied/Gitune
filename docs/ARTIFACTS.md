@@ -4,6 +4,7 @@ Project artifacts are stored in this repository. Paths below are relative to thi
 
 ## Specifications and context
 
+- [Gitune v0.25 release notes](RELEASE_NOTES.md) — current release: stronger tuner smoothing, version/docs link in the Tuner, web app exposure, and the 0.2.2 Jam filtering carried forward.
 - [Gitune 0.2.2 pitch filtering handoff](V0.2.2_PITCH_FILTERING_SPEC.md) — always-on adaptive Jam filtering and harmonic suppression (no toggle) for Android, iOS, and web; covers the loud-jam pitch-recognition and no-overtones use cases.
 - [Shared Android and iOS UI specification](UI_SPEC.md) — common layout, colors, controls, and UI behavior for both platforms.
 - [iPhone native app specification](IPHONE_SPEC.md) — proposed iPhone port.

@@ -99,7 +99,7 @@ Use the same top row and black background. The flexible central area contains, i
 4. Labels `−50¢`, `−25¢`, `0`, `+25¢`, `+50¢`.
 5. Signed cents result and `IN TUNE`, `FLAT`, or `SHARP`.
 
-The gauge spans −50 to +50 cents. `IN TUNE` includes ±5 cents; otherwise show FLAT below the target and SHARP above it. Derive the target note and cents from the selected A4 reference. Use `—` for unavailable note/frequency and hide the needle and tuning result when no reliable pitch exists.
+The gauge spans −50 to +50 cents. `IN TUNE` includes ±5 cents; otherwise show FLAT below the target and SHARP above it. Derive the target note and cents from the selected A4 reference. Use `—` for unavailable note/frequency and hide the needle and tuning result when no reliable pitch exists. Smooth the tuner reading separately from the Jam dots (five-reading median, 15% glide, three-frame note-change confirmation, five-frame dropout hold) so brief spikes do not move the needle while Jam stays responsive.
 
 Below the tuner, present compact, unframed settings:
 
@@ -108,7 +108,7 @@ Below the tuner, present compact, unframed settings:
 - A4 reference slider, 415–466 Hz inclusive in 1 Hz steps, default 440 Hz, with the current value always visible.
 - Show playlist toggle and an Edit playlist action. The editor accepts plain text, one song per line, using a native sheet/dialog or equivalent accessible editor.
 
-Persist all settings across launches. Changes to A4 affect analysis and display, not recorded audio samples. Do not add a settings section heading, surrounding frame, or informational footer.
+Persist all settings across launches. Changes to A4 affect analysis and display, not recorded audio samples. Do not add a settings section heading or surrounding frame. A single compact, tappable version line (`Gitune v. X.XX`) linking to the GitHub project documentation may sit at the bottom of the Tuner view, before any maintainer credit; otherwise avoid an informational footer.
 
 ## States and accessibility
 

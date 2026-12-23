@@ -30,6 +30,17 @@ For the common Android and iOS UI design target, use [UI_SPEC.md](UI_SPEC.md). I
 - Live audio (`LiveAudio`) feeds both pitch and tempo from the mic, keeps 12 s of pitch points and 30 s of tempo points, and publishes a `LiveReadout` at about 25 Hz.
 - File review (`ReviewAudio`) decodes with `MediaExtractor`/`MediaCodec`, downsamples to 8 kHz for pitch, computes tempo from full-rate 20 ms blocks, and uses the same `LivePitchTracker`, so recordings can show up to three dots and note-label brightness too.
 
+### Tuner smoothing
+
+v0.24 briefly fed the unsmoothed Jam `hz` straight to the Tuner; live playing showed that the needle was too jumpy. v0.25 restored a separate `TunerSmoother` (also in `web/src/analysis.mjs`) that is deliberately stronger than the earlier three-reading median:
+
+- Five-reading median in log2 pitch space (`HISTORY_SIZE = 5`) rejects two-frame spikes and octave glitches.
+- Small drift (< 50 cents from the displayed pitch) glides by 15% per frame (`GLIDE = 0.15`, previously 0.30).
+- A move to another note requires three consecutive agreeing readings within 50 cents (`CONFIRM_FRAMES = 3`, previously two).
+- A dropout holds the last note for five frames before clearing (`MISS_LIMIT = 5`, previously three).
+
+Jam dots and note-label brightness consume `LivePitch` directly and are never smoothed. Reset all detector and smoother state on capture discontinuities, source changes and seeks.
+
 ## Recordings and files
 
 - Takes are written to shared `Music/` through MediaStore as AAC (default) or WAV; maximum length is 3 hours.
